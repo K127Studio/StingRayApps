@@ -154,6 +154,10 @@
         },
         "media": {
           "type": "boolean"
+        },
+        "request": {
+          "type": "boolean",
+          "description": "See who made the request: IP address, device, account."
         }
       }
     },
@@ -270,6 +274,13 @@
           "showIf": {
             "type": "object",
             "description": "Asked only while other inputs have these values, e.g. { \"mode\": \"advanced\" } or { \"mode\": [\"a\", \"b\"] }."
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "text, textarea: names offered as {{name}} buttons, before the fields of the connected model. Your app replaces them."
           }
         }
       },
@@ -422,6 +433,13 @@
           "translatable": {
             "type": "boolean",
             "description": "field, fields: only translatable ones."
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "text, textarea: names offered as {{name}} buttons, before the fields of the connected model. Your app replaces them."
           }
         }
       },

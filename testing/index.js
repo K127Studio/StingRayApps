@@ -63,7 +63,7 @@ function services(manifest, settings, { respond, records = {}, translations = {}
 /**
  * @param {string} id  Folder name in apps/
  * @param {{ event: string, model: object, record?: object, previous?: object, data?: object, settings?: object, options?: object,
- *   translations?: object, records?: Record<string, object[]>, respond?: (url: string, init: RequestInit) => unknown }} input
+ *   request?: object, at?: string, attempt?: number, translations?: object, records?: Record<string, object[]>, respond?: (url: string, init: RequestInit) => unknown }} input
  * @returns what run() returned (actions, always a list), its log, the HTTP requests and what it wrote through services
  */
 export async function runApp(id, input) {
@@ -88,7 +88,9 @@ export async function runApp(id, input) {
       changed: Object.keys(next ?? {}).filter((k) => JSON.stringify(next[k] ?? null) !== JSON.stringify(old?.[k] ?? null)),
       settings,
       options: defaults(manifest.options, input.options),
-      attempt: 1,
+      at: input.at ?? new Date().toISOString(),
+      request: manifest.permissions.request ? (input.request ?? null) : null,
+      attempt: input.attempt ?? 1,
       signal: new AbortController().signal,
       services: api,
       log: (m) => void log.push(String(m)),

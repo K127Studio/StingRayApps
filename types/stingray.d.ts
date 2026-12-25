@@ -72,6 +72,25 @@ export interface Services {
   media: { upload(file: { name: string; type: string; data: Uint8Array | ArrayBuffer; alt?: string; folder?: number }): Promise<Data> };
 }
 
+export interface RequestInfo {
+  id: string;
+  at: string;
+  method: string;
+  /** Without the query string. */
+  path: string;
+  host: string | null;
+  ip: string | null;
+  /** Two letters, only behind Cloudflare. */
+  country: string | null;
+  userAgent: string | null;
+  language: string | null;
+  origin: string | null;
+  referer: string | null;
+  /** The headers, without the ones that carry credentials. */
+  headers: Record<string, string>;
+  user: { kind: "user" | "apiKey" | "public" | "system"; id: number | null; email: string | null; role: string; apiKey: string | null };
+}
+
 export interface Context {
   app: { id: string; version: string };
   /** "manual" when an admin runs the app on a record by hand. */
@@ -91,6 +110,10 @@ export interface Context {
   settings: Data;
   /** What the admin chose for this model. */
   options: Data;
+  /** When it happened, also when the run is late or tried again. */
+  at: string;
+  /** Who asked for it. null without the "request" permission, or when nobody did (scheduled publishing). */
+  request: RequestInfo | null;
   /** 1 on the first try. */
   attempt: number;
   /** Aborted when time is up. services.fetch already uses it. */

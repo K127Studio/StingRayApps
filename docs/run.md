@@ -22,6 +22,8 @@ export default {
 | `settings` | Your app's settings, and only yours. Secrets are in plain text here: do not send them anywhere they do not belong. |
 | `options` | What the admin chose for this model, such as which field is the title |
 | `services` | Things to call when you need the answer, see below |
+| `at` | When it happened, in ISO format. Stays the same when a run is tried again. |
+| `request` | Who asked for it: `ip`, `country`, `userAgent`, `method`, `path`, `headers`, `user.email`, `user.role`… Headers with credentials are left out. Needs the `request` permission. `null` when nobody asked, as in scheduled publishing. |
 | `log(text)` | Adds a line to the run in the admin. Secrets are removed. |
 | `attempt`, `signal` | Number of the try; aborted when time is up |
 

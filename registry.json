@@ -166,6 +166,255 @@
      "sha256": "589de5b366d390054b27cbd15e1a4536ec158b9fc1ed695f5cd6b284885bcf7c"
     }
    ]
+  },
+  {
+   "manifest": {
+    "id": "s3-logger",
+    "name": "S3 / R2 Logger",
+    "version": "1.0.0",
+    "summary": "Writes a log line to AWS S3 or Cloudflare R2 every time a record changes.",
+    "description": "Connect it to a model and compose the line you want, with the fields of the record and the details of the request as {{variables}}: {{title}}, {{request.ip}}, {{device}}, {{user.email}}.\n\nLines go in one file a day for each model. In the JSON format every line also holds the request, the record and what changed, ready for Athena, DuckDB or any log tool.\n\nIt works in the background, so saving a record never waits for the bucket. If the bucket cannot be reached, the line is tried again.\n\nWhat you log is sent to your own bucket: keep it private. IP addresses, accounts and the content of records can be personal data, so pick what to leave out and how long the bucket keeps files. The credentials need to read and write objects in the bucket, and to list it.",
+    "author": "Stingray",
+    "category": "Logs",
+    "icon": "icon.svg",
+    "background": [
+     "#1e3a5f",
+     "#c2410c"
+    ],
+    "links": [
+     {
+      "label": "R2 credentials",
+      "url": "https://developers.cloudflare.com/r2/api/tokens/"
+     },
+     {
+      "label": "S3 credentials",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+     }
+    ],
+    "minEngine": "0.1.0",
+    "permissions": {
+     "network": [
+      "*.amazonaws.com",
+      "*.r2.cloudflarestorage.com",
+      "{settings.endpoint}"
+     ],
+     "request": true
+    },
+    "settings": [
+     {
+      "key": "provider",
+      "label": "Storage",
+      "type": "select",
+      "required": true,
+      "default": "r2",
+      "options": [
+       {
+        "value": "r2",
+        "label": "Cloudflare R2"
+       },
+       {
+        "value": "s3",
+        "label": "AWS S3"
+       },
+       {
+        "value": "other",
+        "label": "Another S3-compatible service"
+       }
+      ]
+     },
+     {
+      "key": "accountId",
+      "label": "Cloudflare account ID",
+      "type": "text",
+      "required": true,
+      "showIf": {
+       "provider": "r2"
+      }
+     },
+     {
+      "key": "region",
+      "label": "Region",
+      "type": "text",
+      "required": true,
+      "default": "us-east-1",
+      "showIf": {
+       "provider": [
+        "s3",
+        "other"
+       ]
+      }
+     },
+     {
+      "key": "endpoint",
+      "label": "Endpoint",
+      "type": "url",
+      "required": true,
+      "placeholder": "https://s3.example.com",
+      "showIf": {
+       "provider": "other"
+      }
+     },
+     {
+      "key": "bucket",
+      "label": "Bucket",
+      "type": "text",
+      "required": true,
+      "help": "Use a private one"
+     },
+     {
+      "key": "accessKeyId",
+      "label": "Access key ID",
+      "type": "secret",
+      "required": true
+     },
+     {
+      "key": "secretAccessKey",
+      "label": "Secret access key",
+      "type": "secret",
+      "required": true
+     },
+     {
+      "key": "folder",
+      "label": "Folder in the bucket",
+      "type": "text",
+      "default": "stingray-logs"
+     }
+    ],
+    "events": [
+     "afterCreate",
+     "afterUpdate",
+     "afterDelete",
+     "afterPublish",
+     "afterUnpublish"
+    ],
+    "defaultEvents": [
+     "afterCreate",
+     "afterUpdate",
+     "afterDelete"
+    ],
+    "options": [
+     {
+      "key": "message",
+      "label": "Text of each line",
+      "type": "textarea",
+      "required": true,
+      "default": "{{time}} {{event}} {{model}} #{{id}} by {{user.email}} from {{request.ip}} ({{device}})",
+      "variables": [
+       "time",
+       "event",
+       "model",
+       "id",
+       "changed",
+       "user.email",
+       "user.role",
+       "request.ip",
+       "request.country",
+       "request.method",
+       "request.path",
+       "request.userAgent",
+       "device",
+       "browser",
+       "os"
+      ],
+      "help": "Click a variable to add it. {{previous.field}} is the value before the change"
+     },
+     {
+      "key": "format",
+      "label": "Format",
+      "type": "select",
+      "default": "json",
+      "options": [
+       {
+        "value": "json",
+        "label": "JSON: the text and all the details"
+       },
+       {
+        "value": "text",
+        "label": "Only the text"
+       }
+      ]
+     },
+     {
+      "key": "include",
+      "label": "Details in each line",
+      "type": "multiselect",
+      "default": [
+       "request",
+       "record",
+       "changes"
+      ],
+      "showIf": {
+       "format": "json"
+      },
+      "options": [
+       {
+        "value": "request",
+        "label": "Request: IP, device, account, headers"
+       },
+       {
+        "value": "record",
+        "label": "All the fields of the record"
+       },
+       {
+        "value": "changes",
+        "label": "What changed, before and after"
+       }
+      ]
+     },
+     {
+      "key": "hide",
+      "label": "Fields never written",
+      "type": "fields",
+      "help": "Shown as [hidden]"
+     },
+     {
+      "key": "split",
+      "label": "Files",
+      "type": "select",
+      "default": "day",
+      "help": "Adding a line reads and rewrites the file. With many changes a minute, one file for each change is faster and costs less",
+      "options": [
+       {
+        "value": "day",
+        "label": "One a day"
+       },
+       {
+        "value": "hour",
+        "label": "One an hour"
+       },
+       {
+        "value": "event",
+        "label": "One for each change"
+       }
+      ]
+     }
+    ],
+    "timeoutMs": 60000
+   },
+   "base": "apps/s3-logger/",
+   "official": true,
+   "files": [
+    {
+     "path": "app.json",
+     "sha256": "90ed9e2963740cccff155c386a9bab202889b17b839b61c9c0879fab460ae737"
+    },
+    {
+     "path": "icon.svg",
+     "sha256": "292bb0e5a45b61316a2ae030ad75cbb3e27f3ee861bb64a82f680fdc71db7a3d"
+    },
+    {
+     "path": "index.js",
+     "sha256": "0d959233e1dcdffd347295b137957b2285bcdc8f34045ee04d407f1e4f626b4b"
+    },
+    {
+     "path": "line.js",
+     "sha256": "fe557c0f819a66c70501b44112e0559dcd2cb8922788f8d324d586f325fd6aae"
+    },
+    {
+     "path": "s3.js",
+     "sha256": "5b7ef07ab419c7ef8f5f09996dbcf57efcc1bbfd6f2b2fb5ec3727cfe30f4c97"
+    }
+   ]
   }
  ]
 }

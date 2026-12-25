@@ -40,6 +40,7 @@ All of them take `help`, `placeholder`, `required`, `default`, and:
 
 - `group`: a heading above the first input of a group
 - `showIf`: `{ "mode": "advanced" }` asks only while another input has that value
+- `variables`: for `text` and `textarea`, `["event", "request.ip"]` shows `{{event}}` and `{{request.ip}}` buttons, followed by the fields of the model. Your app replaces them: [apps/s3-logger/line.js](../apps/s3-logger/line.js) shows how.
 - `events`: `["afterUpdate"]` asks an option only when one of these events is picked
 
 Do not ask what the events already say. If "After update" is ticked, a switch "Also run on updates" is noise.
@@ -62,5 +63,6 @@ People see these before installing. Ask for as little as you can.
 
 - `network`: hosts, `*.example.com`, or `{settings.shopUrl}` for the host of a `url` setting. `*` means any site and makes people suspicious.
 - `records`: `none`, `read` or `write`. `set` and `reject` need nothing.
+- `request`: see who made the request: IP address, device, account. This is personal data: say in the description where it goes.
 
 They limit what Stingray does for the app. They are not a sandbox: that is why apps in the catalog are read by a person first.
