@@ -1,0 +1,171 @@
+{
+ "name": "Stingray Apps",
+ "apps": [
+  {
+   "manifest": {
+    "id": "auto-translate",
+    "name": "Auto Translate",
+    "version": "1.0.0",
+    "summary": "Translates new and changed content into every language of a model, with Google Gemini.",
+    "description": "Connect it to any model with i18n. When a record is created, changed or published, the translatable fields are sent to Gemini and the translations are saved in the record's other languages.\n\nTranslations you typed are never touched when you create a record. When the original text changes, update and publish events translate that field again, replacing its old translation.\n\nAfter-save events work in the background and are retried if Gemini is busy. Before-save events wait for the translation, so a record is saved with its languages already in place, and changes to a published record stay in its draft until you publish.\n\nYou need a Gemini API key from Google AI Studio. The text of the fields you pick is sent to Google.",
+    "author": "Stingray",
+    "background": [
+     "#0e7490",
+     "#164e63"
+    ],
+    "links": [
+     {
+      "label": "Get a Gemini API key",
+      "url": "https://aistudio.google.com/apikey"
+     }
+    ],
+    "category": "Languages",
+    "icon": "icon.svg",
+    "screenshots": [
+     "preview.svg"
+    ],
+    "minEngine": "0.1.0",
+    "permissions": {
+     "network": [
+      "generativelanguage.googleapis.com"
+     ],
+     "records": "write"
+    },
+    "requires": {
+     "i18n": true
+    },
+    "settings": [
+     {
+      "key": "apiKey",
+      "label": "Gemini API key",
+      "type": "secret",
+      "required": true
+     },
+     {
+      "key": "model",
+      "label": "Gemini model",
+      "type": "text",
+      "required": true,
+      "default": "gemini-3.5-flash-lite",
+      "help": "Any Gemini text model that supports JSON output"
+     },
+     {
+      "key": "instructions",
+      "label": "Instructions for the translator",
+      "type": "textarea",
+      "help": "Tone, glossary, names to leave as they are"
+     }
+    ],
+    "events": [
+     "beforeCreate",
+     "beforeUpdate",
+     "afterCreate",
+     "afterUpdate",
+     "afterPublish"
+    ],
+    "defaultEvents": [
+     "afterCreate",
+     "afterUpdate",
+     "afterPublish"
+    ],
+    "options": [
+     {
+      "key": "fields",
+      "label": "Fields",
+      "type": "fields",
+      "translatable": true,
+      "fieldTypes": [
+       "string",
+       "text",
+       "richtext"
+      ],
+      "help": "None picked: every translatable text field"
+     },
+     {
+      "key": "locales",
+      "label": "Translate into",
+      "type": "locales",
+      "help": "None picked: every language of the model"
+     }
+    ],
+    "timeoutMs": 90000
+   },
+   "base": "apps/auto-translate/",
+   "official": true,
+   "files": [
+    {
+     "path": "app.json",
+     "sha256": "1605a7e03f2358ecf8e031725c169ed0f56933d711e68571bdeecbef1a5c308e"
+    },
+    {
+     "path": "icon.svg",
+     "sha256": "3e4b799b49ee228cd397ef64c984a91b0f6a04816dae7196f055817d48596d83"
+    },
+    {
+     "path": "index.js",
+     "sha256": "1e05b84e5b5162898f91494ec11b324b26b93a7dcf45cab52e7f14df93e660ae"
+    },
+    {
+     "path": "preview.svg",
+     "sha256": "32908cfe35212d679e826e9ba15b2b8988c1f41b7faaea61a0d2c3051a64cfba"
+    }
+   ]
+  },
+  {
+   "manifest": {
+    "id": "delete-guard",
+    "name": "Delete Guard",
+    "version": "1.0.0",
+    "summary": "Stops records from being deleted while a field has a value you choose.",
+    "description": "Connect it to a model and pick a field, for example status. Records whose field has one of the values you list cannot be deleted, by anyone, until the field changes.\n\nUseful for paid orders, signed contracts or pages that must stay online.",
+    "author": "Stingray",
+    "category": "Safety",
+    "icon": "icon.svg",
+    "background": "#b45309",
+    "minEngine": "0.1.0",
+    "permissions": {},
+    "events": [
+     "beforeDelete"
+    ],
+    "options": [
+     {
+      "key": "field",
+      "label": "Field to check",
+      "type": "field",
+      "required": true
+     },
+     {
+      "key": "values",
+      "label": "Values that protect a record",
+      "type": "textarea",
+      "required": true,
+      "help": "One per line. For yes/no fields write true or false",
+      "placeholder": "paid\nshipped"
+     },
+     {
+      "key": "message",
+      "label": "Message",
+      "type": "text",
+      "default": "This record is protected and cannot be deleted"
+     }
+    ]
+   },
+   "base": "apps/delete-guard/",
+   "official": true,
+   "files": [
+    {
+     "path": "app.json",
+     "sha256": "bccbcaabf5933c93cec3eb431f1dd786d7da880ac85428ebf9fb0e6c782b6f80"
+    },
+    {
+     "path": "icon.svg",
+     "sha256": "6f93e2952ab00fe34bb10b0c7a63554387a5b1ac9861f4fdc1d1ee83cf3314e7"
+    },
+    {
+     "path": "index.js",
+     "sha256": "589de5b366d390054b27cbd15e1a4536ec158b9fc1ed695f5cd6b284885bcf7c"
+    }
+   ]
+  }
+ ]
+}

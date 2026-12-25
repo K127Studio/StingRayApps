@@ -1,0 +1,435 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Stingray app",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "summary",
+    "description",
+    "author",
+    "category",
+    "icon",
+    "events",
+    "permissions"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,48}$",
+      "description": "Same as the folder name. Never changes."
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Raise it with every change you publish."
+    },
+    "summary": {
+      "type": "string",
+      "description": "One sentence, shown on the card."
+    },
+    "description": {
+      "type": "string",
+      "description": "Plain text for the app's page. \\n\\n starts a new paragraph."
+    },
+    "author": {
+      "type": "string"
+    },
+    "homepage": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "category": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string",
+      "pattern": "^[\\w-][\\w./-]*\\.(svg|png|jpe?g|webp)$"
+    },
+    "screenshots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[\\w-][\\w./-]*\\.(svg|png|jpe?g|webp)$"
+      }
+    },
+    "background": {
+      "description": "Colour behind the icon and title. Two colours make a gradient. Black or white text is chosen for you.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        }
+      ]
+    },
+    "links": {
+      "type": "array",
+      "description": "Buttons to your site.",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "description": "Free when left out. You sell on your own site: Stingray never handles payments.",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "free",
+            "paid",
+            "freemium"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "e.g. \"From €9 a month\""
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "minEngine": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Oldest Stingray version it works with."
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "type": "array",
+          "description": "Hosts the app may call. \"{settings.key}\" is the host of a url setting.",
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*|(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)*|\\{settings\\.\\w+\\})$"
+          }
+        },
+        "records": {
+          "enum": [
+            "none",
+            "read",
+            "write"
+          ]
+        },
+        "email": {
+          "type": "boolean"
+        },
+        "media": {
+          "type": "boolean"
+        }
+      }
+    },
+    "connect": {
+      "type": "object",
+      "description": "A button that sends the admin to your site and brings back a token.",
+      "required": [
+        "label",
+        "url",
+        "saves"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "help": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "params": {
+          "type": "object",
+          "description": "Added to the address. Values can use {settings.key}.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "saves": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Settings that connect() fills in."
+        },
+        "manual": {
+          "type": "boolean",
+          "description": "Also let the admin type them by hand."
+        }
+      }
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "boolean",
+              "select",
+              "multiselect",
+              "url",
+              "email",
+              "color",
+              "json",
+              "model",
+              "secret"
+            ]
+          },
+          "help": {
+            "type": "string",
+            "description": "Small text under the input."
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "description": "Heading above the first input of a group."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "default": {},
+          "options": {
+            "type": "array",
+            "description": "select, multiselect: the choices.",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "showIf": {
+            "type": "object",
+            "description": "Asked only while other inputs have these values, e.g. { \"mode\": \"advanced\" } or { \"mode\": [\"a\", \"b\"] }."
+          }
+        }
+      },
+      "description": "Asked once. Only this app can read them."
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "beforeCreate",
+          "beforeUpdate",
+          "beforeDelete",
+          "afterCreate",
+          "afterUpdate",
+          "afterDelete",
+          "afterPublish",
+          "afterUnpublish"
+        ]
+      }
+    },
+    "defaultEvents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "beforeCreate",
+          "beforeUpdate",
+          "beforeDelete",
+          "afterCreate",
+          "afterUpdate",
+          "afterDelete",
+          "afterPublish",
+          "afterUnpublish"
+        ]
+      }
+    },
+    "requires": {
+      "type": "object",
+      "description": "Which models it can be connected to.",
+      "additionalProperties": false,
+      "properties": {
+        "i18n": {
+          "type": "boolean"
+        },
+        "drafts": {
+          "type": "boolean"
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "boolean",
+              "select",
+              "multiselect",
+              "url",
+              "email",
+              "color",
+              "json",
+              "model",
+              "field",
+              "fields",
+              "locales"
+            ]
+          },
+          "help": {
+            "type": "string",
+            "description": "Small text under the input."
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "description": "Heading above the first input of a group."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "default": {},
+          "options": {
+            "type": "array",
+            "description": "select, multiselect: the choices.",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "showIf": {
+            "type": "object",
+            "description": "Asked only while other inputs have these values, e.g. { \"mode\": \"advanced\" } or { \"mode\": [\"a\", \"b\"] }."
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "beforeCreate",
+                "beforeUpdate",
+                "beforeDelete",
+                "afterCreate",
+                "afterUpdate",
+                "afterDelete",
+                "afterPublish",
+                "afterUnpublish"
+              ]
+            },
+            "description": "Asked only when one of these events is picked."
+          },
+          "fieldTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "field, fields: which types can be picked."
+          },
+          "translatable": {
+            "type": "boolean",
+            "description": "field, fields: only translatable ones."
+          }
+        }
+      },
+      "description": "Asked for each connected model."
+    },
+    "timeoutMs": {
+      "type": "number",
+      "description": "Time limit of a run. 60000 when left out; before events never get more than 30000."
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../app.schema.json",
+  "id": "{{id}}",
+  "name": "{{name}}",
+  "version": "1.0.0",
+  "summary": "Writes a summary of each record with your Example account.",
+  "description": "What the app does, for whom, and what it needs.\n\nRequires an Example account. The text of the field you pick is sent to Example.",
+  "author": "Example Inc.",
+  "homepage": "https://example.com",
+  "category": "Other",
+  "icon": "icon.svg",
+  "background": ["#7c3aed", "#db2777"],
+  "links": [
+    { "label": "Documentation", "url": "https://example.com/docs" },
+    { "label": "Support", "url": "https://example.com/support" }
+  ],
+  "pricing": { "type": "paid", "label": "From €9 a month", "url": "https://example.com/pricing" },
+  "minEngine": "0.1.0",
+  "permissions": { "network": ["api.example.com"] },
+  "connect": {
+    "label": "Connect your Example account",
+    "help": "You sign up or sign in on example.com, then come back here.",
+    "url": "https://example.com/oauth/authorize",
+    "params": { "client_id": "stingray", "scope": "summaries" },
+    "saves": ["token", "account"]
+  },
+  "settings": [
+    { "key": "token", "label": "Access token", "type": "secret", "required": true },
+    { "key": "account", "label": "Account", "type": "text" },
+    { "key": "tone", "label": "Tone", "type": "select", "default": "neutral", "options": [{ "value": "neutral", "label": "Neutral" }, { "value": "fun", "label": "Fun" }] }
+  ],
+  "events": ["beforeCreate", "beforeUpdate"],
+  "options": [
+    { "key": "from", "label": "Text to summarise", "type": "field", "fieldTypes": ["string", "text"], "required": true },
+    { "key": "to", "label": "Where to write the summary", "type": "field", "fieldTypes": ["string", "text"], "required": true }
+  ]
+}

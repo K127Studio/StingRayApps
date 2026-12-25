@@ -1,0 +1,22 @@
+{
+  "$schema": "../../app.schema.json",
+  "id": "{{id}}",
+  "name": "{{name}}",
+  "version": "1.0.0",
+  "summary": "Sends a message to a web address when a record is created.",
+  "description": "What the app does, for whom, and what it needs.",
+  "author": "Your name",
+  "category": "Other",
+  "icon": "icon.svg",
+  "background": "#4338ca",
+  "minEngine": "0.1.0",
+  "permissions": { "network": ["{settings.url}"] },
+  "settings": [
+    { "key": "url", "label": "Web address to call", "type": "url", "required": true, "placeholder": "https://example.com/hook" }
+  ],
+  "events": ["afterCreate", "afterUpdate"],
+  "defaultEvents": ["afterCreate"],
+  "options": [
+    { "key": "title", "label": "Field with the title", "type": "field", "fieldTypes": ["string", "text"], "required": true }
+  ]
+}

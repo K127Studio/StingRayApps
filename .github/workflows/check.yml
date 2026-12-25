@@ -1,0 +1,23 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run check
+      - run: npm test
+      # registry.json is up to date, and no published version was changed without a new number.
+      - run: npm run registry -- --check
+        env:
+          REGISTRY_BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || github.event.before }}

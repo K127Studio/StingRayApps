@@ -1,0 +1,13 @@
+{
+  "name": "stingray-apps",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "new": "node tools/new.js",
+    "link": "node tools/link.js",
+    "check": "node tools/check.js",
+    "test": "node --test \"apps/**/*.test.js\"",
+    "registry": "node tools/registry.js"
+  }
+}

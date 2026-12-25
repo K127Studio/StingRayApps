@@ -1,0 +1,29 @@
+{
+  "$schema": "../../app.schema.json",
+  "id": "auto-translate",
+  "name": "Auto Translate",
+  "version": "1.0.0",
+  "summary": "Translates new and changed content into every language of a model, with Google Gemini.",
+  "description": "Connect it to any model with i18n. When a record is created, changed or published, the translatable fields are sent to Gemini and the translations are saved in the record's other languages.\n\nTranslations you typed are never touched when you create a record. When the original text changes, update and publish events translate that field again, replacing its old translation.\n\nAfter-save events work in the background and are retried if Gemini is busy. Before-save events wait for the translation, so a record is saved with its languages already in place, and changes to a published record stay in its draft until you publish.\n\nYou need a Gemini API key from Google AI Studio. The text of the fields you pick is sent to Google.",
+  "author": "Stingray",
+  "background": ["#0e7490", "#164e63"],
+  "links": [{ "label": "Get a Gemini API key", "url": "https://aistudio.google.com/apikey" }],
+  "category": "Languages",
+  "icon": "icon.svg",
+  "screenshots": ["preview.svg"],
+  "minEngine": "0.1.0",
+  "permissions": { "network": ["generativelanguage.googleapis.com"], "records": "write" },
+  "requires": { "i18n": true },
+  "settings": [
+    { "key": "apiKey", "label": "Gemini API key", "type": "secret", "required": true },
+    { "key": "model", "label": "Gemini model", "type": "text", "required": true, "default": "gemini-3.5-flash-lite", "help": "Any Gemini text model that supports JSON output" },
+    { "key": "instructions", "label": "Instructions for the translator", "type": "textarea", "help": "Tone, glossary, names to leave as they are" }
+  ],
+  "events": ["beforeCreate", "beforeUpdate", "afterCreate", "afterUpdate", "afterPublish"],
+  "defaultEvents": ["afterCreate", "afterUpdate", "afterPublish"],
+  "options": [
+    { "key": "fields", "label": "Fields", "type": "fields", "translatable": true, "fieldTypes": ["string", "text", "richtext"], "help": "None picked: every translatable text field" },
+    { "key": "locales", "label": "Translate into", "type": "locales", "help": "None picked: every language of the model" }
+  ],
+  "timeoutMs": 90000
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../app.schema.json",
+  "id": "delete-guard",
+  "name": "Delete Guard",
+  "version": "1.0.0",
+  "summary": "Stops records from being deleted while a field has a value you choose.",
+  "description": "Connect it to a model and pick a field, for example status. Records whose field has one of the values you list cannot be deleted, by anyone, until the field changes.\n\nUseful for paid orders, signed contracts or pages that must stay online.",
+  "author": "Stingray",
+  "category": "Safety",
+  "icon": "icon.svg",
+  "background": "#b45309",
+  "minEngine": "0.1.0",
+  "permissions": {},
+  "events": ["beforeDelete"],
+  "options": [
+    { "key": "field", "label": "Field to check", "type": "field", "required": true },
+    { "key": "values", "label": "Values that protect a record", "type": "textarea", "required": true, "help": "One per line. For yes/no fields write true or false", "placeholder": "paid\nshipped" },
+    { "key": "message", "label": "Message", "type": "text", "default": "This record is protected and cannot be deleted" }
+  ]
+}
