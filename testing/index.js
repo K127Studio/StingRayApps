@@ -23,7 +23,9 @@ function allowed(network = [], settings, host) {
   });
 }
 
-function services(manifest, settings, { respond, records = {}, translations = {} }) {
+const fullModel = (m) => ({ primaryKey: "id", relations: [], drafts: false, softDelete: false, ...m, i18n: { enabled: false, locales: ["en"], defaultLocale: "en", ...m.i18n } });
+
+function services(manifest, settings, { respond, records = {}, translations = {}, models = [] }) {
   const requests = [];
   const writes = [];
   const { permissions } = manifest;
@@ -45,10 +47,16 @@ function services(manifest, settings, { respond, records = {}, translations = {}
         return answer instanceof Response ? answer : new Response(JSON.stringify(answer ?? {}), { headers: { "content-type": "application/json" } });
       },
       records: {
+        model: async (name) => {
+          read();
+          const found = models.find((m) => m.name === name);
+          if (!found) throw new Error(`There is no model "${name}": pass it in "models"`);
+          return fullModel(found);
+        },
         query: async (model) => (read(), { data: records[model] ?? [], meta: {} }),
         get: async (model, id) => (read(), (records[model] ?? []).find((r) => r.id === id) ?? null),
         translations: async () => (read(), structuredClone(translations)),
-        create: async (model, data) => write("create", { model, data }),
+        create: async (model, data) => ({ id: writes.length + 1, ...write("create", { model, data }) }),
         update: async (model, id, data) => write("update", { model, id, data }),
         delete: async (model, id) => void write("delete", { model, id }),
         publish: async (model, id) => write("publish", { model, id }),
@@ -63,7 +71,7 @@ function services(manifest, settings, { respond, records = {}, translations = {}
 /**
  * @param {string} id  Folder name in apps/
  * @param {{ event: string, model: object, record?: object, previous?: object, data?: object, settings?: object, options?: object,
- *   request?: object, at?: string, attempt?: number, translations?: object, records?: Record<string, object[]>, respond?: (url: string, init: RequestInit) => unknown }} input
+ *   models?: object[], request?: object, at?: string, attempt?: number, translations?: object, records?: Record<string, object[]>, respond?: (url: string, init: RequestInit) => unknown }} input
  * @returns what run() returned (actions, always a list), its log, the HTTP requests and what it wrote through services
  */
 export async function runApp(id, input) {
@@ -71,7 +79,7 @@ export async function runApp(id, input) {
   const { event, record = null, previous = null, data = null } = input;
   const settings = defaults(manifest.settings, input.settings);
   const { api, requests, writes } = services(manifest, settings, input);
-  const model = { primaryKey: "id", relations: [], drafts: false, softDelete: false, ...input.model, i18n: { enabled: false, locales: ["en"], defaultLocale: "en", ...input.model.i18n } };
+  const model = fullModel(input.model);
   const [next, old] = data ? [data, record] : [record, previous];
   const log = [];
   class Reject extends Error {}

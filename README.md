@@ -45,7 +45,7 @@ Your editor completes and checks `app.json` through `$schema`, and `index.js` th
 
 | Folder | |
 | --- | --- |
-| `apps/` | The apps. [auto-translate](apps/auto-translate), [s3-logger](apps/s3-logger) and [delete-guard](apps/delete-guard) are good examples. |
+| `apps/` | The apps. [auto-translate](apps/auto-translate), [ai-text](apps/ai-text), [s3-logger](apps/s3-logger) and [delete-guard](apps/delete-guard) are good examples. |
 | `vendors/` | Apps that live in other people's repositories |
 | `templates/` | What `npm run new` copies |
 | `testing/` | Runs an app without Stingray |

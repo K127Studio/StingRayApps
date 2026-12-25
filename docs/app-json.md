@@ -40,6 +40,9 @@ All of them take `help`, `placeholder`, `required`, `default`, and:
 
 - `group`: a heading above the first input of a group
 - `showIf`: `{ "mode": "advanced" }` asks only while another input has that value
+- `min`, `max`: for `number`
+- `of`: `field`, `fields` and `locales` pick from another model, the one chosen in an option of type `model`: `{ "key": "title", "type": "field", "of": "targetModel" }`
+- `relations`: `true` lets a `field` be the column of a relation too
 - `variables`: for `text` and `textarea`, `["event", "request.ip"]` shows `{{event}}` and `{{request.ip}}` buttons, followed by the fields of the model. Your app replaces them: [apps/s3-logger/line.js](../apps/s3-logger/line.js) shows how.
 - `events`: `["afterUpdate"]` asks an option only when one of these events is picked
 

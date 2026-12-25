@@ -42,6 +42,8 @@ export type Action =
   /** before events: refuse the operation. After events: fail without trying again. */
   | { type: "reject"; message: string }
   | { type: "log"; message: string }
+  /** beforeCreate, beforeUpdate: adds data to the answer of the API without saving it: { data: {…}, apps: { "<app id>": data } }. */
+  | { type: "respond"; data: Data }
   /** Any HTTP call whose answer you do not need. */
   | { type: "request"; url: string; method?: string; headers?: Record<string, string>; json?: unknown; body?: string }
   | { type: "graphql"; url: string; query: string; variables?: Data; headers?: Record<string, string> }
@@ -58,6 +60,8 @@ export interface Services {
   /** The normal fetch, limited to the hosts in permissions.network. */
   fetch(url: string | URL, init?: RequestInit): Promise<Response>;
   records: {
+    /** The schema of any model. */
+    model(name: string): Promise<Model>;
     query(model: string, payload?: { where?: Data; limit?: number; [option: string]: unknown }): Promise<{ data: Data[]; meta: Data }>;
     get(model: string, id: Id, options?: { locale?: string }): Promise<Data | null>;
     /** Translations by language; pending: with the ones waiting for publish on top. */

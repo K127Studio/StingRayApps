@@ -281,6 +281,14 @@
               "type": "string"
             },
             "description": "text, textarea: names offered as {{name}} buttons, before the fields of the connected model. Your app replaces them."
+          },
+          "min": {
+            "type": "number",
+            "description": "number: the smallest value."
+          },
+          "max": {
+            "type": "number",
+            "description": "number: the largest value."
           }
         }
       },
@@ -440,6 +448,22 @@
               "type": "string"
             },
             "description": "text, textarea: names offered as {{name}} buttons, before the fields of the connected model. Your app replaces them."
+          },
+          "min": {
+            "type": "number",
+            "description": "number: the smallest value."
+          },
+          "max": {
+            "type": "number",
+            "description": "number: the largest value."
+          },
+          "of": {
+            "type": "string",
+            "description": "field, fields, locales: the key of an option of type model. Picks from that model instead of the connected one."
+          },
+          "relations": {
+            "type": "boolean",
+            "description": "field: also the columns of belongsTo relations."
           }
         }
       },

@@ -3,6 +3,359 @@
  "apps": [
   {
    "manifest": {
+    "id": "ai-text",
+    "name": "AI Text",
+    "version": "1.0.0",
+    "summary": "Writes texts about your records with Google Gemini: a description, an article, an answer for your API.",
+    "description": "Say what you want in your own words, for example \"Write a paragraph that describes this pair of shoes\". The app sends your request to Gemini together with the fields of the record, then puts the text where you choose:\n\n• in a field of the same record\n• in a new record of another model, such as a blog article about the product you just added\n• in the answer of the API, without saving it, for sites and apps that use Stingray as an API\n\nYou choose tone, length, temperature and languages. Texts written by a person are not replaced, unless you ask for it. Connect the app to the same model more than once to write different texts.\n\nYou need a Gemini API key from Google AI Studio, and Google may charge for its use. The fields you pick are sent to Google. AI can make mistakes: use drafts if somebody should read the text before it goes live.",
+    "author": "Stingray",
+    "category": "Content",
+    "icon": "icon.svg",
+    "background": [
+     "#6d28d9",
+     "#0f766e"
+    ],
+    "links": [
+     {
+      "label": "Get a Gemini API key",
+      "url": "https://aistudio.google.com/apikey"
+     }
+    ],
+    "minEngine": "0.1.0",
+    "permissions": {
+     "network": [
+      "generativelanguage.googleapis.com"
+     ],
+     "records": "write"
+    },
+    "settings": [
+     {
+      "key": "apiKey",
+      "label": "Gemini API key",
+      "type": "secret",
+      "required": true
+     },
+     {
+      "key": "model",
+      "label": "Gemini model",
+      "type": "text",
+      "required": true,
+      "default": "gemini-3.5-flash-lite",
+      "help": "Any Gemini text model that supports JSON output"
+     },
+     {
+      "key": "about",
+      "label": "About your site",
+      "type": "textarea",
+      "placeholder": "We sell handmade shoes in Florence. Never mention competitors.",
+      "help": "Added to every request: who you are, words to use or avoid"
+     }
+    ],
+    "events": [
+     "beforeCreate",
+     "beforeUpdate",
+     "afterCreate",
+     "afterUpdate",
+     "afterPublish"
+    ],
+    "defaultEvents": [
+     "afterCreate"
+    ],
+    "options": [
+     {
+      "key": "query",
+      "group": "What to write",
+      "label": "Request",
+      "type": "textarea",
+      "required": true,
+      "default": "Write a paragraph that describes this item to somebody who may want it.",
+      "variables": [
+       "model"
+      ],
+      "help": "Gemini gets the fields below by itself. Use {{field}} only to put a value inside your sentence"
+     },
+     {
+      "key": "fields",
+      "group": "What to write",
+      "label": "Fields sent to Gemini",
+      "type": "fields",
+      "help": "None picked: all of them"
+     },
+     {
+      "key": "tone",
+      "group": "What to write",
+      "label": "Tone",
+      "type": "select",
+      "default": "neutral",
+      "options": [
+       {
+        "value": "neutral",
+        "label": "Neutral"
+       },
+       {
+        "value": "friendly",
+        "label": "Friendly"
+       },
+       {
+        "value": "professional",
+        "label": "Professional"
+       },
+       {
+        "value": "persuasive",
+        "label": "Persuasive"
+       },
+       {
+        "value": "enthusiastic",
+        "label": "Enthusiastic"
+       },
+       {
+        "value": "elegant",
+        "label": "Elegant"
+       },
+       {
+        "value": "playful",
+        "label": "Playful"
+       },
+       {
+        "value": "custom",
+        "label": "Describe it…"
+       }
+      ]
+     },
+     {
+      "key": "customTone",
+      "group": "What to write",
+      "label": "Your tone",
+      "type": "text",
+      "required": true,
+      "placeholder": "Like a shoemaker talking to an old customer",
+      "showIf": {
+       "tone": "custom"
+      }
+     },
+     {
+      "key": "temperature",
+      "group": "What to write",
+      "label": "Temperature",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "help": "0: plain and predictable. 2: surprising. Gemini 3.5 and later no longer have this setting, so the app also asks for it in words"
+     },
+     {
+      "key": "words",
+      "group": "What to write",
+      "label": "Length in words, more or less",
+      "type": "number",
+      "min": 1,
+      "max": 5000,
+      "help": "Empty: Gemini decides"
+     },
+     {
+      "key": "language",
+      "group": "What to write",
+      "label": "Language",
+      "type": "text",
+      "placeholder": "Italian",
+      "help": "Empty: the main language of the model, or the one the record is written in"
+     },
+     {
+      "key": "destination",
+      "group": "Where it goes",
+      "label": "Put the text in",
+      "type": "select",
+      "required": true,
+      "default": "field",
+      "options": [
+       {
+        "value": "field",
+        "label": "A field of this record"
+       },
+       {
+        "value": "record",
+        "label": "A record of another model"
+       },
+       {
+        "value": "response",
+        "label": "The answer of the API, without saving it"
+       }
+      ],
+      "help": "Another model needs an \"After\" event. The answer of the API needs a \"Before\" event"
+     },
+     {
+      "key": "field",
+      "group": "Where it goes",
+      "label": "Field",
+      "type": "field",
+      "fieldTypes": [
+       "string",
+       "text",
+       "richtext"
+      ],
+      "required": true,
+      "showIf": {
+       "destination": "field"
+      }
+     },
+     {
+      "key": "name",
+      "group": "Where it goes",
+      "label": "Name in the answer",
+      "type": "text",
+      "required": true,
+      "default": "text",
+      "help": "Found in apps[\"ai-text\"], next to data",
+      "showIf": {
+       "destination": "response"
+      }
+     },
+     {
+      "key": "locales",
+      "group": "Where it goes",
+      "label": "Write it in these languages too",
+      "type": "locales",
+      "showIf": {
+       "destination": [
+        "field",
+        "response"
+       ]
+      }
+     },
+     {
+      "key": "targetModel",
+      "group": "Where it goes",
+      "label": "Model",
+      "type": "model",
+      "required": true,
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "targetText",
+      "group": "Where it goes",
+      "label": "Field for the text",
+      "type": "field",
+      "of": "targetModel",
+      "fieldTypes": [
+       "string",
+       "text",
+       "richtext"
+      ],
+      "required": true,
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "targetTitle",
+      "group": "Where it goes",
+      "label": "Field for a title",
+      "type": "field",
+      "of": "targetModel",
+      "fieldTypes": [
+       "string",
+       "text"
+      ],
+      "help": "Gemini writes a title too",
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "targetLink",
+      "group": "Where it goes",
+      "label": "Field for the id of this record",
+      "type": "field",
+      "of": "targetModel",
+      "fieldTypes": [
+       "string",
+       "integer"
+      ],
+      "relations": true,
+      "help": "Pick one to have a single text for each record. Without it, every run adds a new one",
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "targetLocales",
+      "group": "Where it goes",
+      "label": "Write it in these languages too",
+      "type": "locales",
+      "of": "targetModel",
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "targetValues",
+      "group": "Where it goes",
+      "label": "Other values",
+      "type": "json",
+      "placeholder": "{ \"author\": \"Editors\", \"slug\": \"{{generated.slug}}\", \"cover\": \"{{photo}}\" }",
+      "help": "For fields the other model requires. {{field}} is a value of this record, {{generated.slug}} is made from the title",
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "publish",
+      "group": "Where it goes",
+      "label": "Publish it right away",
+      "type": "boolean",
+      "default": false,
+      "help": "Only for models with drafts. Off: somebody reads it first",
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "overwrite",
+      "group": "Where it goes",
+      "label": "Write it again when the record changes",
+      "type": "boolean",
+      "default": false,
+      "help": "Replaces the text, including what a person changed in it",
+      "events": [
+       "beforeUpdate",
+       "afterUpdate",
+       "afterPublish"
+      ],
+      "showIf": {
+       "destination": [
+        "field",
+        "record"
+       ]
+      }
+     }
+    ],
+    "timeoutMs": 120000
+   },
+   "base": "apps/ai-text/",
+   "official": true,
+   "files": [
+    {
+     "path": "app.json",
+     "sha256": "7f6dc84cdb4f5ab434e7f5046484776f09d410b2daad99b77c9be7fe0ae26bf2"
+    },
+    {
+     "path": "gemini.js",
+     "sha256": "2932e32d97e2e127839ebe1ac1f7e9f7783d45a91c6f27044afe1b80fbe05115"
+    },
+    {
+     "path": "icon.svg",
+     "sha256": "00c3c14d704024b3f850a1433e8ad538ea58faa4b01703571741b83d2c08421a"
+    },
+    {
+     "path": "index.js",
+     "sha256": "a014e0192a559d20802c37c899a1ff05a111e9d5d78818f2bc612777cdc5e419"
+    }
+   ]
+  },
+  {
+   "manifest": {
     "id": "auto-translate",
     "name": "Auto Translate",
     "version": "1.0.0",

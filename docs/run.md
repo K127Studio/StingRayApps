@@ -59,6 +59,7 @@ One action, a list of them, or nothing. They are done in order. `false` and `nul
 | `{ type: "delete", model?, id? }`, `{ type: "publish", model?, id? }` | |
 | `{ type: "email", to, subject, body, html? }` | Sent with the email settings of the site |
 | `{ type: "settings", values }` | Saves some of your app's settings |
+| `{ type: "respond", data }` | Adds `data` to the answer of the API without saving it: `{ "data": {…}, "apps": { "your-app": data } }`. In GraphQL it is in `extensions.apps`. `beforeCreate` and `beforeUpdate` only, not in bulk calls. |
 | `{ type: "log", message }` | |
 
 Translations go in `data._translations`: `{ it: { title: "Ciao" } }`.
@@ -80,7 +81,7 @@ async run({ record, settings, options, services }) {
 }
 ```
 
-`services.records` has `query`, `get`, `translations`, `create`, `update`, `delete`, `publish`, on any model. There are also `services.email.send`, `services.media.upload` and `services.settings.save`.
+`services.records` has `model` (the schema of any model), `query`, `get`, `translations`, `create`, `update`, `delete`, `publish`, on any model. There are also `services.email.send`, `services.media.upload` and `services.settings.save`.
 
 Each one works only if `app.json` asks for the permission.
 

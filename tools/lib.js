@@ -55,6 +55,7 @@ export function checkManifest(m, files) {
       if (["select", "multiselect"].includes(f.type) && !f.options?.length) errors.push(`${name}.${f.key} needs options`);
       if (f.type === "secret" && f.default !== undefined) errors.push(`${name}.${f.key}: a secret cannot have a default, everybody could read it`);
       for (const other of Object.keys(f.showIf ?? {})) if (!list.some((x) => x.key === other && other !== f.key && x.type !== "secret")) errors.push(`${name}.${f.key}: showIf names an unknown input "${other}"`);
+      if (f.of !== undefined && !list.some((x) => x.key === f.of && x.type === "model")) errors.push(`${name}.${f.key}: "of" must name an input of type model`);
       for (const e of f.events ?? []) if (!m.events.includes(e)) errors.push(`${name}.${f.key}: ${e} is not one of the app's events`);
     }
   }
