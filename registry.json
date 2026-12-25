@@ -5,9 +5,9 @@
    "manifest": {
     "id": "ai-text",
     "name": "AI Text",
-    "version": "1.0.0",
-    "summary": "Writes texts about your records with Google Gemini: a description, an article, an answer for your API.",
-    "description": "Say what you want in your own words, for example \"Write a paragraph that describes this pair of shoes\". The app sends your request to Gemini together with the fields of the record, then puts the text where you choose:\n\n• in a field of the same record\n• in a new record of another model, such as a blog article about the product you just added\n• in the answer of the API, without saving it, for sites and apps that use Stingray as an API\n\nYou choose tone, length, temperature and languages. Texts written by a person are not replaced, unless you ask for it. Connect the app to the same model more than once to write different texts.\n\nYou need a Gemini API key from Google AI Studio, and Google may charge for its use. The fields you pick are sent to Google. AI can make mistakes: use drafts if somebody should read the text before it goes live.",
+    "version": "2.0.0",
+    "summary": "Writes texts about your records with the AI you choose in Settings: a description, an article, an answer for your API.",
+    "description": "Say what you want in your own words, for example \"Write a paragraph that describes this pair of shoes\". The app sends your request to the AI together with the fields of the record, then puts the text where you choose:\n\n• in a field of the same record\n• in a new record of another model, such as a blog article about the product you just added\n• in the answer of the API, without saving it, for sites and apps that use Stingray as an API\n\nYou choose tone, length, temperature and languages. Texts written by a person are not replaced, unless you ask for it. Connect the app to the same model more than once to write different texts.\n\nIt uses the AI of Settings → AI, whose provider may charge for it: the fields you pick are sent there. AI can make mistakes: use drafts if somebody should read the text before it goes live.",
     "author": "Stingray",
     "category": "Content",
     "icon": "icon.svg",
@@ -15,34 +15,12 @@
      "#6d28d9",
      "#0f766e"
     ],
-    "links": [
-     {
-      "label": "Get a Gemini API key",
-      "url": "https://aistudio.google.com/apikey"
-     }
-    ],
-    "minEngine": "0.1.0",
+    "minEngine": "0.2.0",
     "permissions": {
-     "network": [
-      "generativelanguage.googleapis.com"
-     ],
-     "records": "write"
+     "records": "write",
+     "ai": true
     },
     "settings": [
-     {
-      "key": "apiKey",
-      "label": "Gemini API key",
-      "type": "secret",
-      "required": true
-     },
-     {
-      "key": "model",
-      "label": "Gemini model",
-      "type": "text",
-      "required": true,
-      "default": "gemini-3.5-flash-lite",
-      "help": "Any Gemini text model that supports JSON output"
-     },
      {
       "key": "about",
       "label": "About your site",
@@ -72,12 +50,12 @@
       "variables": [
        "model"
       ],
-      "help": "Gemini gets the fields below by itself. Use {{field}} only to put a value inside your sentence"
+      "help": "The AI gets the fields below by itself. Use {{field}} only to put a value inside your sentence"
      },
      {
       "key": "fields",
       "group": "What to write",
-      "label": "Fields sent to Gemini",
+      "label": "Fields sent to the AI",
       "type": "fields",
       "help": "None picked: all of them"
      },
@@ -141,7 +119,7 @@
       "default": 1,
       "min": 0,
       "max": 2,
-      "help": "0: plain and predictable. 2: surprising. Gemini 3.5 and later no longer have this setting, so the app also asks for it in words"
+      "help": "0: plain and predictable. 2: surprising. Some models do not have this setting, so the app also asks for it in words"
      },
      {
       "key": "words",
@@ -150,7 +128,7 @@
       "type": "number",
       "min": 1,
       "max": 5000,
-      "help": "Empty: Gemini decides"
+      "help": "Empty: the AI decides"
      },
      {
       "key": "language",
@@ -258,7 +236,7 @@
        "string",
        "text"
       ],
-      "help": "Gemini writes a title too",
+      "help": "The AI writes a title too",
       "showIf": {
        "destination": "record"
       }
@@ -275,6 +253,17 @@
       ],
       "relations": true,
       "help": "Pick one to have a single text for each record. Without it, every run adds a new one",
+      "showIf": {
+       "destination": "record"
+      }
+     },
+     {
+      "key": "targetOpen",
+      "group": "Where it goes",
+      "label": "Texts that count as there already",
+      "type": "json",
+      "placeholder": "{ \"status\": { \"_neq\": \"published\" } }",
+      "help": "A filter on the other model, for example only the ones still open. Empty: all of them",
       "showIf": {
        "destination": "record"
       }
@@ -338,11 +327,7 @@
    "files": [
     {
      "path": "app.json",
-     "sha256": "7f6dc84cdb4f5ab434e7f5046484776f09d410b2daad99b77c9be7fe0ae26bf2"
-    },
-    {
-     "path": "gemini.js",
-     "sha256": "2932e32d97e2e127839ebe1ac1f7e9f7783d45a91c6f27044afe1b80fbe05115"
+     "sha256": "6d1ac303ffd978ff18ff403a95d43ba3477137394a70d41667a304a385522003"
     },
     {
      "path": "icon.svg",
@@ -350,7 +335,7 @@
     },
     {
      "path": "index.js",
-     "sha256": "a014e0192a559d20802c37c899a1ff05a111e9d5d78818f2bc612777cdc5e419"
+     "sha256": "3bb760a8da0115c55d0873ef88c77be0d7635014dd487c53b46f0e74a43493e9"
     }
    ]
   },
@@ -358,60 +343,50 @@
    "manifest": {
     "id": "auto-translate",
     "name": "Auto Translate",
-    "version": "1.0.0",
-    "summary": "Translates new and changed content into every language of a model, with Google Gemini.",
-    "description": "Connect it to any model with i18n. When a record is created, changed or published, the translatable fields are sent to Gemini and the translations are saved in the record's other languages.\n\nTranslations you typed are never touched when you create a record. When the original text changes, update and publish events translate that field again, replacing its old translation.\n\nAfter-save events work in the background and are retried if Gemini is busy. Before-save events wait for the translation, so a record is saved with its languages already in place, and changes to a published record stay in its draft until you publish.\n\nYou need a Gemini API key from Google AI Studio. The text of the fields you pick is sent to Google.",
+    "version": "2.0.0",
+    "summary": "Translates new and changed content into every language of a model, with the AI you choose in Settings.",
+    "description": "Connect it to any model with i18n. When a record is created, changed or published, its texts are translated into the other languages, in the background, with the AI of Settings → AI.\n\nIt works on translatable fields, rich text included, and on fields that hold every language inside, as JSON of any shape.\n\nIt remembers what it wrote. When the original changes, its own translations follow; the ones a person wrote or corrected stay, unless you ask otherwise.\n\nThe text of the fields you pick is sent to the AI provider chosen in Settings → AI.",
     "author": "Stingray",
     "background": [
      "#0e7490",
      "#164e63"
-    ],
-    "links": [
-     {
-      "label": "Get a Gemini API key",
-      "url": "https://aistudio.google.com/apikey"
-     }
     ],
     "category": "Languages",
     "icon": "icon.svg",
     "screenshots": [
      "preview.svg"
     ],
-    "minEngine": "0.1.0",
+    "minEngine": "0.2.0",
     "permissions": {
-     "network": [
-      "generativelanguage.googleapis.com"
-     ],
-     "records": "write"
+     "records": "write",
+     "ai": true
     },
     "requires": {
      "i18n": true
     },
     "settings": [
      {
-      "key": "apiKey",
-      "label": "Gemini API key",
-      "type": "secret",
-      "required": true
-     },
-     {
-      "key": "model",
-      "label": "Gemini model",
-      "type": "text",
-      "required": true,
-      "default": "gemini-3.5-flash-lite",
-      "help": "Any Gemini text model that supports JSON output"
-     },
-     {
-      "key": "instructions",
+      "key": "about",
       "label": "Instructions for the translator",
       "type": "textarea",
-      "help": "Tone, glossary, names to leave as they are"
+      "placeholder": "A craft brewery. Friendly tone, informal \"you\".",
+      "help": "What the texts are about and how they should sound"
+     },
+     {
+      "key": "keep",
+      "label": "Words to leave as they are",
+      "type": "textarea",
+      "help": "Names of products, places, brands. One per line, or with commas"
+     },
+     {
+      "key": "codes",
+      "label": "Language codes",
+      "type": "json",
+      "placeholder": "{ \"kh\": \"km\" }",
+      "help": "Only if your site uses codes of its own: yours, then the standard one"
      }
     ],
     "events": [
-     "beforeCreate",
-     "beforeUpdate",
      "afterCreate",
      "afterUpdate",
      "afterPublish"
@@ -430,25 +405,33 @@
       "fieldTypes": [
        "string",
        "text",
-       "richtext"
+       "richtext",
+       "json"
       ],
-      "help": "None picked: every translatable text field"
+      "help": "None picked: every field with languages"
      },
      {
       "key": "locales",
       "label": "Translate into",
       "type": "locales",
       "help": "None picked: every language of the model"
+     },
+     {
+      "key": "overwrite",
+      "label": "Replace what a person wrote",
+      "type": "boolean",
+      "default": false,
+      "help": "When the original changes, translate it again also where somebody wrote or corrected the translation"
      }
     ],
-    "timeoutMs": 90000
+    "timeoutMs": 300000
    },
    "base": "apps/auto-translate/",
    "official": true,
    "files": [
     {
      "path": "app.json",
-     "sha256": "1605a7e03f2358ecf8e031725c169ed0f56933d711e68571bdeecbef1a5c308e"
+     "sha256": "78641d1b581c10524dbec64871ed4a23117afb36f2b4e70dedfcd4225c7e8697"
     },
     {
      "path": "icon.svg",
@@ -456,7 +439,7 @@
     },
     {
      "path": "index.js",
-     "sha256": "1e05b84e5b5162898f91494ec11b324b26b93a7dcf45cab52e7f14df93e660ae"
+     "sha256": "07d7a16710f3e7660e728929bbd7555c899a97173bafe0e8d19c921a56dad948"
     },
     {
      "path": "preview.svg",

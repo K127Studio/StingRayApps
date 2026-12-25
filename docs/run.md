@@ -59,7 +59,7 @@ One action, a list of them, or nothing. They are done in order. `false` and `nul
 | `{ type: "delete", model?, id? }`, `{ type: "publish", model?, id? }` | |
 | `{ type: "email", to, subject, body, html? }` | Sent with the email settings of the site |
 | `{ type: "settings", values }` | Saves some of your app's settings |
-| `{ type: "respond", data }` | Adds `data` to the answer of the API without saving it: `{ "data": {…}, "apps": { "your-app": data } }`. In GraphQL it is in `extensions.apps`. `beforeCreate` and `beforeUpdate` only, not in bulk calls. |
+| `{ type: "respond", data }` | Adds `data` to the answer of the API without saving it: `{ "data": {…}, "apps": { "your-app": data } }`. In GraphQL it is in `extensions.apps`. In `beforeCreate` and `beforeUpdate`, not in bulk calls; and in `manual`, where the extension that ran the app gets it. |
 | `{ type: "log", message }` | |
 
 Translations go in `data._translations`: `{ it: { title: "Ciao" } }`.
@@ -82,6 +82,25 @@ async run({ record, settings, options, services }) {
 ```
 
 `services.records` has `model` (the schema of any model), `query`, `get`, `translations`, `create`, `update`, `delete`, `publish`, on any model. There are also `services.email.send`, `services.media.upload` and `services.settings.save`.
+
+### Writing and translating with AI
+
+With `"ai": true` in the permissions an app uses the AI chosen in Settings → AI. It needs no key, no host in `network`, and does not know which provider answers.
+
+```js
+const { values } = await services.ai.generate({ instructions: "Write a title and a text", input: record, keys: ["title", "text"] });
+const { texts } = await services.ai.translate({ texts: { a: "Good morning" }, from: "en", to: "it", keep: ["Kampot"] });
+```
+
+Further tries, long texts and the second provider are taken care of. When it fails, let the error through: it already says whether the run is worth another try.
+
+### Remembering something about a record
+
+`services.records.notes(model, id)` and `setNotes(model, id, value)` keep up to 200 KB of JSON for each record, that only this app reads. Auto Translate uses them to tell its own translations from the ones a person wrote. They are deleted with the record.
+
+### Started by an extension
+
+An extension of the project can run an app on a record and wait for the answer: `services.apps.run("auto-translate", { model, id, input })`. The app gets `event: "manual"`, `ctx.input` is what the extension sent, and what it returns with `{ type: "respond", data }` is the answer.
 
 Each one works only if `app.json` asks for the permission.
 

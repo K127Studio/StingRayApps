@@ -155,6 +155,10 @@
         "media": {
           "type": "boolean"
         },
+        "ai": {
+          "type": "boolean",
+          "description": "Write and translate with the AI of Settings → AI."
+        },
         "request": {
           "type": "boolean",
           "description": "See who made the request: IP address, device, account."

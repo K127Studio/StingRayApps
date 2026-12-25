@@ -2,28 +2,28 @@
   "$schema": "../../app.schema.json",
   "id": "auto-translate",
   "name": "Auto Translate",
-  "version": "1.0.0",
-  "summary": "Translates new and changed content into every language of a model, with Google Gemini.",
-  "description": "Connect it to any model with i18n. When a record is created, changed or published, the translatable fields are sent to Gemini and the translations are saved in the record's other languages.\n\nTranslations you typed are never touched when you create a record. When the original text changes, update and publish events translate that field again, replacing its old translation.\n\nAfter-save events work in the background and are retried if Gemini is busy. Before-save events wait for the translation, so a record is saved with its languages already in place, and changes to a published record stay in its draft until you publish.\n\nYou need a Gemini API key from Google AI Studio. The text of the fields you pick is sent to Google.",
+  "version": "2.0.0",
+  "summary": "Translates new and changed content into every language of a model, with the AI you choose in Settings.",
+  "description": "Connect it to any model with i18n. When a record is created, changed or published, its texts are translated into the other languages, in the background, with the AI of Settings → AI.\n\nIt works on translatable fields, rich text included, and on fields that hold every language inside, as JSON of any shape.\n\nIt remembers what it wrote. When the original changes, its own translations follow; the ones a person wrote or corrected stay, unless you ask otherwise.\n\nThe text of the fields you pick is sent to the AI provider chosen in Settings → AI.",
   "author": "Stingray",
   "background": ["#0e7490", "#164e63"],
-  "links": [{ "label": "Get a Gemini API key", "url": "https://aistudio.google.com/apikey" }],
   "category": "Languages",
   "icon": "icon.svg",
   "screenshots": ["preview.svg"],
-  "minEngine": "0.1.0",
-  "permissions": { "network": ["generativelanguage.googleapis.com"], "records": "write" },
-  "requires": { "i18n": true },
+  "minEngine": "0.2.0",
+  "permissions": {"records": "write", "ai": true},
+  "requires": {"i18n": true},
   "settings": [
-    { "key": "apiKey", "label": "Gemini API key", "type": "secret", "required": true },
-    { "key": "model", "label": "Gemini model", "type": "text", "required": true, "default": "gemini-3.5-flash-lite", "help": "Any Gemini text model that supports JSON output" },
-    { "key": "instructions", "label": "Instructions for the translator", "type": "textarea", "help": "Tone, glossary, names to leave as they are" }
+    { "key": "about", "label": "Instructions for the translator", "type": "textarea", "placeholder": "A craft brewery. Friendly tone, informal \"you\".", "help": "What the texts are about and how they should sound" },
+    { "key": "keep", "label": "Words to leave as they are", "type": "textarea", "help": "Names of products, places, brands. One per line, or with commas" },
+    { "key": "codes", "label": "Language codes", "type": "json", "placeholder": "{ \"kh\": \"km\" }", "help": "Only if your site uses codes of its own: yours, then the standard one" }
   ],
-  "events": ["beforeCreate", "beforeUpdate", "afterCreate", "afterUpdate", "afterPublish"],
+  "events": ["afterCreate", "afterUpdate", "afterPublish"],
   "defaultEvents": ["afterCreate", "afterUpdate", "afterPublish"],
   "options": [
-    { "key": "fields", "label": "Fields", "type": "fields", "translatable": true, "fieldTypes": ["string", "text", "richtext"], "help": "None picked: every translatable text field" },
-    { "key": "locales", "label": "Translate into", "type": "locales", "help": "None picked: every language of the model" }
+    { "key": "fields", "label": "Fields", "type": "fields", "translatable": true, "fieldTypes": ["string", "text", "richtext", "json"], "help": "None picked: every field with languages" },
+    { "key": "locales", "label": "Translate into", "type": "locales", "help": "None picked: every language of the model" },
+    { "key": "overwrite", "label": "Replace what a person wrote", "type": "boolean", "default": false, "help": "When the original changes, translate it again also where somebody wrote or corrected the translation" }
   ],
-  "timeoutMs": 90000
+  "timeoutMs": 300000
 }

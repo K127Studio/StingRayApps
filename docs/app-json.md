@@ -33,7 +33,7 @@ Payments happen on your site. Stingray shows the price and the button, nothing e
 | `json` | the parsed value |
 | `model` | the name of a model |
 | `secret` | text, stored encrypted. `settings` only. |
-| `field`, `fields` | names of fields of the connected model. Narrow them with `fieldTypes` and `translatable`. `options` only. |
+| `field`, `fields` | names of fields of the connected model. Narrow them with `fieldTypes` and `translatable` (fields with languages, of either kind). `options` only. |
 | `locales` | languages of the connected model, without the main one. `options` only. |
 
 All of them take `help`, `placeholder`, `required`, `default`, and:
@@ -61,11 +61,12 @@ Do not ask what the events already say. If "After update" is ticked, a switch "A
 People see these before installing. Ask for as little as you can.
 
 ```json
-{ "network": ["api.example.com"], "records": "read", "email": true, "media": true }
+{ "network": ["api.example.com"], "records": "read", "email": true, "media": true, "ai": true }
 ```
 
 - `network`: hosts, `*.example.com`, or `{settings.shopUrl}` for the host of a `url` setting. `*` means any site and makes people suspicious.
 - `records`: `none`, `read` or `write`. `set` and `reject` need nothing.
+- `ai`: write and translate with the AI chosen in Settings → AI: `services.ai`. Never ask for a key of your own for that.
 - `request`: see who made the request: IP address, device, account. This is personal data: say in the description where it goes.
 
 They limit what Stingray does for the app. They are not a sandbox: that is why apps in the catalog are read by a person first.

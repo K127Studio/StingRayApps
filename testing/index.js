@@ -5,7 +5,7 @@ import { appFolder } from "../tools/lib.js";
 
 /**
  * Runs an app without Stingray. Nothing leaves your computer: every HTTP call goes to `respond`,
- * which returns an object (sent back as JSON) or a Response.
+ * which returns an object (sent back as JSON) or a Response. The AI is a pretend one, or yours: `ai`.
  */
 
 async function load(id) {
@@ -25,8 +25,15 @@ function allowed(network = [], settings, host) {
 
 const fullModel = (m) => ({ primaryKey: "id", relations: [], drafts: false, softDelete: false, ...m, i18n: { enabled: false, locales: ["en"], defaultLocale: "en", ...m.i18n } });
 
-function services(manifest, settings, { respond, records = {}, translations = {}, models = [] }) {
+function services(manifest, settings, { respond, records = {}, translations = {}, models = [], model, record, notes: remembered = {}, ai = {}, onQuery }) {
+  const notes = structuredClone(remembered);
   const requests = [];
+  const asked = [];
+  const useAi = (kind, answer) => async (request) => {
+    need(permissions.ai, "use the AI");
+    asked.push({ kind, ...request });
+    return { provider: "test", model: "test", ...(await (ai[kind] ?? answer)(request)) };
+  };
   const writes = [];
   const { permissions } = manifest;
   const need = (ok, what) => {
@@ -37,6 +44,8 @@ function services(manifest, settings, { respond, records = {}, translations = {}
   return {
     requests,
     writes,
+    asked,
+    notes,
     api: {
       async fetch(url, init = {}) {
         const { hostname } = new URL(url);
@@ -53,13 +62,19 @@ function services(manifest, settings, { respond, records = {}, translations = {}
           if (!found) throw new Error(`There is no model "${name}": pass it in "models"`);
           return fullModel(found);
         },
-        query: async (model) => (read(), { data: records[model] ?? [], meta: {} }),
-        get: async (model, id) => (read(), (records[model] ?? []).find((r) => r.id === id) ?? null),
+        query: async (model, payload) => (read(), onQuery?.(model, payload), { data: structuredClone(records[model] ?? []), meta: {} }),
+        get: async (name, id) => (read(), structuredClone((records[name] ?? (name === model?.name && record ? [record] : [])).find((r) => r.id === id) ?? null)),
         translations: async () => (read(), structuredClone(translations)),
         create: async (model, data) => ({ id: writes.length + 1, ...write("create", { model, data }) }),
         update: async (model, id, data) => write("update", { model, id, data }),
         delete: async (model, id) => void write("delete", { model, id }),
         publish: async (model, id) => write("publish", { model, id }),
+        notes: async (model, id) => structuredClone(notes[`${model}/${id}`] ?? null),
+        setNotes: async (model, id, value) => void (notes[`${model}/${id}`] = structuredClone(value)),
+      },
+      ai: {
+        generate: useAi("generate", ({ keys }) => (keys ? { values: Object.fromEntries(keys.map((k) => [k, `A ${k}`])) } : { text: "A text" })),
+        translate: useAi("translate", ({ texts, to }) => ({ texts: Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, `[${to}] ${t}`])) })),
       },
       email: { send: async (message) => (need(permissions.email, "send email"), void writes.push({ type: "email", ...message })) },
       media: { upload: async ({ data, ...file }) => (need(permissions.media, "add media"), writes.push({ type: "media", ...file, size: data.byteLength }), { id: writes.length, ...file }) },
@@ -71,14 +86,16 @@ function services(manifest, settings, { respond, records = {}, translations = {}
 /**
  * @param {string} id  Folder name in apps/
  * @param {{ event: string, model: object, record?: object, previous?: object, data?: object, settings?: object, options?: object,
- *   models?: object[], request?: object, at?: string, attempt?: number, translations?: object, records?: Record<string, object[]>, respond?: (url: string, init: RequestInit) => unknown }} input
- * @returns what run() returned (actions, always a list), its log, the HTTP requests and what it wrote through services
+ *   models?: object[], request?: object, at?: string, attempt?: number, translations?: object, records?: Record<string, object[]>, respond?: (url: string, init: RequestInit) => unknown,
+ *   input?: unknown, notes?: Record<string, unknown>, onQuery?: (model: string, payload?: object) => void, ai?: { generate?: (request: object) => object, translate?: (request: object) => object } }} input
+ * @returns what run() returned (actions, always a list), its log, the HTTP requests, what it asked the AI (asked), what it wrote through services
+ *   and what it remembers about records (notes, by "model/id")
  */
 export async function runApp(id, input) {
   const { manifest, app } = await load(id);
   const { event, record = null, previous = null, data = null } = input;
   const settings = defaults(manifest.settings, input.settings);
-  const { api, requests, writes } = services(manifest, settings, input);
+  const { api, requests, writes, asked, notes } = services(manifest, settings, input);
   const model = fullModel(input.model);
   const [next, old] = data ? [data, record] : [record, previous];
   const log = [];
@@ -96,6 +113,7 @@ export async function runApp(id, input) {
       changed: Object.keys(next ?? {}).filter((k) => JSON.stringify(next[k] ?? null) !== JSON.stringify(old?.[k] ?? null)),
       settings,
       options: defaults(manifest.options, input.options),
+      input: input.input ?? null,
       at: input.at ?? new Date().toISOString(),
       request: manifest.permissions.request ? (input.request ?? null) : null,
       attempt: input.attempt ?? 1,
@@ -112,7 +130,7 @@ export async function runApp(id, input) {
   }
   const actions = [result].flat().filter(Boolean);
   for (const a of actions) if (typeof a.type !== "string") throw new Error(`run() returned something that is not an action: ${JSON.stringify(a)}`);
-  return { actions, log, requests, writes };
+  return { actions, log, requests, writes, asked, notes };
 }
 
 /** Runs connect() as if the admin had just come back with these params. */
